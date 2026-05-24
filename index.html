@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>星际公民-华夏舰队</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="locked">
+    <section class="login-screen" id="loginScreen">
+      <form class="login-card" id="loginForm">
+        <div class="brand login-brand">
+          <span class="brand-mark"><img src="./assets/brand/huaxia-logo.PNG" alt="华夏舰队" /></span>
+          <div>
+            <h1>星际公民-华夏舰队</h1>
+            <p>进入舰队管理系统</p>
+          </div>
+        </div>
+        <div class="login-choice-grid" aria-label="登录入口">
+          <section class="login-choice admin-choice">
+            <span>管理员</span>
+            <strong>部门 / 指挥账号</strong>
+            <label>账号<select name="account" required></select></label>
+            <label>密码<input name="password" required type="password" placeholder="默认密码：123456" /></label>
+            <button class="primary-action" type="submit">管理员登录</button>
+          </section>
+          <section class="login-choice guest-choice">
+            <span>游客</span>
+            <strong>公开浏览端</strong>
+            <p>仅可查看兑换、规则和任务。</p>
+            <button class="secondary-action" id="guestLoginBtn" type="button">游客进入</button>
+          </section>
+        </div>
+        <p class="login-disclaimer">免责声明：网站为星际公民华夏舰队内部积分管理系统，仅限成员使用，不对外提供服务!</p>
+        <p class="login-error" id="loginError"></p>
+      </form>
+    </section>
+
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark"><img src="./assets/brand/huaxia-logo.PNG" alt="华夏舰队" /></span>
+          <div>
+            <h1>星际公民-华夏舰队</h1>
+          </div>
+        </div>
+
+        <nav class="nav-tabs" aria-label="主导航">
+          <button class="nav-tab active" data-view="dashboard" type="button" title="总览">
+            <span aria-hidden="true">⌂</span><span>总览</span>
+          </button>
+          <button class="nav-tab" data-view="members" type="button" title="成员积分">
+            <span aria-hidden="true">◫</span><span>成员</span>
+          </button>
+          <button class="nav-tab minister-only" data-view="attendance" type="button" title="考勤">
+            <span aria-hidden="true">◷</span><span>考勤</span>
+          </button>
+          <button class="nav-tab" data-view="tasks" type="button" title="任务">
+            <span aria-hidden="true">⇄</span><span>任务</span>
+          </button>
+          <button class="nav-tab commander-only" data-view="approvals" type="button" title="审批">
+            <span aria-hidden="true">✓</span><span>审批</span>
+          </button>
+          <button class="nav-tab" data-view="exchange" type="button" title="兑换">
+            <span aria-hidden="true">◇</span><span>兑换</span>
+          </button>
+          <button class="nav-tab" data-view="inventory" type="button" title="库存">
+            <span aria-hidden="true">▤</span><span>库存</span>
+          </button>
+          <button class="nav-tab logistics-only" data-view="exchangeManage" type="button" title="兑换管理">
+            <span aria-hidden="true">⬡</span><span>兑换管理</span>
+          </button>
+          <button class="nav-tab" data-view="rules" type="button" title="规则">
+            <span aria-hidden="true">§</span><span>规则</span>
+          </button>
+        </nav>
+
+        <div class="role-panel">
+          <label for="activeRole">当前账号</label>
+          <select id="activeRole">
+            <option value="commander">舰队长</option>
+            <option value="deputy">副舰队长</option>
+            <option value="guest">游客</option>
+            <option value="planning" data-department="策划部">策划部部长</option>
+            <option value="logistics" data-department="后勤部">后勤部部长</option>
+            <option value="combat" data-department="战斗部">战斗部部长</option>
+            <option value="hr" data-department="人事部">人事部部长</option>
+            <option value="media" data-department="宣传部">宣传部部长</option>
+            <option value="diplomacy" data-department="外交部">外交部部长</option>
+            <option value="reception" data-department="接待部">接待部部长</option>
+          </select>
+          <button class="secondary-action" id="logoutBtn" type="button">退出登录</button>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Star Citizen Organization Ops</p>
+            <h2 id="viewTitle">总览</h2>
+            <p class="app-disclaimer">免责声明：网站为星际公民华夏舰队内部积分管理系统，仅限成员使用，不对外提供服务!</p>
+          </div>
+          <div class="topbar-actions">
+            <span class="count-pill" id="notificationBadge" hidden>0 条后勤消息</span>
+            <button class="icon-button" id="seedDataBtn" type="button" title="恢复示例数据">↺</button>
+            <button class="primary-action" id="openTaskModal" type="button"><span aria-hidden="true">＋</span>发布任务</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView" aria-labelledby="viewTitle">
+          <div class="metrics-grid" id="metricsGrid"></div>
+          <section class="panel department-chart-panel">
+            <div class="panel-heading">
+              <h3>部门实时点数</h3>
+              <span class="count-pill">不含舰队长 / 副舰队长</span>
+            </div>
+            <div class="department-chart-layout">
+              <div class="department-bars" id="departmentBars" aria-label="部门 DKP 柱状图"></div>
+              <div class="department-legend" id="departmentLegend"></div>
+            </div>
+          </section>
+          <div class="two-column">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>最新 DKP 记录</h3>
+                <select id="logDepartmentFilter" aria-label="按部门筛选记录"></select>
+              </div>
+              <div class="activity-list" id="recentLogs"></div>
+              <div class="pagination compact-pagination" id="recentLogPagination"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>待处理任务</h3>
+                <span class="count-pill" id="pendingCount">0</span>
+              </div>
+              <div class="activity-list" id="pendingTasks"></div>
+              <div class="pagination compact-pagination" id="pendingTaskPagination"></div>
+            </section>
+          </div>
+          <section class="panel logistics-notice-panel" id="logisticsNoticePanel">
+            <div class="panel-heading">
+              <h3>后勤兑换消息</h3>
+              <span class="count-pill" id="logisticsNoticeCount">0</span>
+            </div>
+            <div class="activity-list" id="logisticsNotifications"></div>
+            <div class="pagination compact-pagination" id="logisticsPagination"></div>
+          </section>
+        </section>
+
+        <section class="view" id="membersView" aria-labelledby="viewTitle">
+          <section class="panel department-score-panel" id="departmentScorePanel">
+            <div class="panel-heading">
+              <h3>本部门总积分</h3>
+              <span class="count-pill" id="departmentScoreIdentity">当前部门</span>
+            </div>
+            <div class="department-score" id="departmentScoreValue"></div>
+          </section>
+          <section class="panel dkp-upload-panel">
+            <div class="panel-heading">
+              <h3>部门人员记账</h3>
+              <span class="count-pill" id="dkpUploadIdentity">当前身份</span>
+            </div>
+            <form class="inline-form" id="personnelLogForm">
+              <label>目标部门<select name="department" required></select></label>
+              <label>游戏 ID<input name="gameId" required maxlength="32" placeholder="输入或新建人员 ID" list="personnelIdList" /></label>
+              <label>DKP 数量<input name="delta" required type="number" step="1" placeholder="例：训练 +10 / 上交物资 +30" /></label>
+              <label class="wide">记录原因<input name="reason" required maxlength="80" placeholder="例：战斗部训练考勤 / 后勤部上交物资价值 30 点" /></label>
+              <button class="primary-action" type="submit">提交个人记录</button>
+            </form>
+            <datalist id="personnelIdList"></datalist>
+          </section>
+          <div class="toolbar">
+            <div class="field compact">
+              <label for="memberDepartmentFilter">部门</label>
+              <select id="memberDepartmentFilter"></select>
+            </div>
+            <div class="field search-field">
+              <label for="memberSearch">搜索</label>
+              <input id="memberSearch" type="search" placeholder="游戏 ID / 备注" />
+            </div>
+            <button class="secondary-action" id="exportPersonnelBtn" type="button">导出 Excel</button>
+            <button class="secondary-action" id="openMemberModal" type="button"><span aria-hidden="true">＋</span>登记人员</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>游戏 ID</th>
+                  <th>部门</th>
+                  <th>备注</th>
+                  <th>个人 DKP</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="memberRows"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="memberPagination"></div>
+          <section class="panel personnel-log-panel">
+            <div class="panel-heading">
+              <h3>部门记账明细</h3>
+              <span class="count-pill" id="personnelLogCount">0</span>
+            </div>
+            <div class="activity-list" id="personnelLogList"></div>
+            <div class="panel-footer-actions">
+              <button class="secondary-action" id="exportPersonnelLogBtn" type="button">导出明细 Excel</button>
+            </div>
+            <div class="pagination compact-pagination" id="personnelLogPagination"></div>
+          </section>
+        </section>
+
+        <section class="view" id="attendanceView" aria-labelledby="viewTitle">
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>部门考勤登记</h3>
+              <span class="count-pill" id="attendanceIdentity">当前部门</span>
+            </div>
+            <form class="inline-form attendance-form" id="attendanceForm">
+              <label>日期<input name="date" required type="date" /></label>
+              <label>游戏 ID<input name="gameId" required maxlength="32" placeholder="输入或新建人员 ID" list="attendancePersonnelList" /></label>
+              <label>活动类型<select name="activityType" required>
+                <option value="舰队组队">舰队组队</option>
+                <option value="部门训练">部门训练</option>
+                <option value="团战行动">团战行动</option>
+                <option value="新人指导">新人指导</option>
+                <option value="舰队事务">舰队事务</option>
+                <option value="其他">其他</option>
+              </select></label>
+              <label>出勤状态<select name="status" required>
+                <option value="正常出勤">正常出勤</option>
+                <option value="迟到">迟到</option>
+                <option value="早退">早退</option>
+                <option value="请假">请假</option>
+                <option value="缺席">缺席</option>
+                <option value="特殊贡献">特殊贡献</option>
+              </select></label>
+              <label>DKP<input name="delta" required type="number" step="1" placeholder="例：10 / -5" /></label>
+              <label class="wide">备注<input name="note" maxlength="80" placeholder="例：周四训练出勤 / 新人指导 / 缺席扣分" /></label>
+              <button class="primary-action" type="submit">提交考勤</button>
+            </form>
+            <datalist id="attendancePersonnelList"></datalist>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>考勤记录</h3>
+              <span class="count-pill" id="attendanceCount">0</span>
+            </div>
+            <div class="activity-list" id="attendanceList"></div>
+            <div class="pagination compact-pagination" id="attendancePagination"></div>
+          </section>
+        </section>
+
+        <section class="view" id="tasksView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="任务状态筛选">
+              <button class="segment active" data-status="all" type="button">全部</button>
+              <button class="segment" data-status="draft" type="button">草稿</button>
+              <button class="segment" data-status="submitted" type="button">待审批</button>
+              <button class="segment" data-status="approved" type="button">执行中</button>
+              <button class="segment" data-status="done" type="button">已完成</button>
+              <button class="segment" data-status="rejected" type="button">已驳回</button>
+            </div>
+          </div>
+          <div class="task-board" id="taskBoard"></div>
+          <div class="pagination" id="taskPagination"></div>
+        </section>
+
+        <section class="view" id="approvalsView" aria-labelledby="viewTitle">
+          <div class="approval-layout">
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>舰队长审批</h3>
+                <span class="count-pill" id="approvalCount">0</span>
+              </div>
+              <div class="activity-list" id="approvalList"></div>
+              <div class="pagination compact-pagination" id="approvalPagination"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-heading">
+                <h3>审批后自动计分</h3>
+              </div>
+              <div class="rules-preview" id="approvalRules"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="exchangeView" aria-labelledby="viewTitle">
+          <div class="toolbar">
+            <div class="segmented" role="tablist" aria-label="兑换分类筛选" id="exchangeCategoryTabs"></div>
+            <div class="exchange-balance" id="exchangeBalance"></div>
+          </div>
+          <div class="exchange-grid" id="exchangeGrid"></div>
+          <div class="pagination" id="exchangePagination"></div>
+          <section class="panel exchange-history-panel">
+            <div class="panel-heading">
+              <h3>兑换记录</h3>
+              <span class="count-pill" id="exchangeHistoryCount">0</span>
+            </div>
+            <div class="activity-list" id="exchangeHistory"></div>
+          </section>
+        </section>
+
+        <section class="view" id="exchangeManageView" aria-labelledby="viewTitle">
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>新增兑换物品</h3>
+              <span class="count-pill">后勤部专用</span>
+            </div>
+            <form class="inline-form reward-form" id="rewardForm">
+              <label>物品名称<input name="name" required maxlength="40" placeholder="例：自定义组件" /></label>
+              <label>分类<select name="category" required></select></label>
+              <label class="custom-field" data-custom-field="rewardCategory"><span>自定义分类</span><input name="customCategory" maxlength="24" placeholder="填写新的兑换分类" /></label>
+              <label>兑换价格<input name="cost" required type="number" min="0" step="1" placeholder="DKP" /></label>
+              <label>图片地址<input name="imageUrl" maxlength="220" placeholder="可填 assets/rewards/图片名.PNG 或网址" /></label>
+              <label>上传图片<input name="imageFile" accept="image/*" type="file" /></label>
+              <button class="primary-action" type="submit">添加到兑换</button>
+            </form>
+          </section>
+          <section class="panel">
+            <div class="panel-heading">
+              <h3>兑换价格管理</h3>
+              <div class="panel-actions">
+                <span class="count-pill" id="rewardManageCount">0</span>
+                <button class="secondary-action" id="restoreDefaultRewards" type="button">恢复默认物品</button>
+              </div>
+            </div>
+            <div class="reward-manage-list" id="rewardManageList"></div>
+          </section>
+        </section>
+
+        <section class="view" id="inventoryView" aria-labelledby="viewTitle">
+          <section class="panel inventory-chart-panel">
+            <div class="panel-heading">
+              <h3>库存总览</h3>
+              <div class="panel-actions">
+                <span class="count-pill" id="inventoryCount">0 个物品</span>
+                <button class="secondary-action inventory-export-only" id="exportInventoryBtn" type="button">导出库存 Excel</button>
+              </div>
+            </div>
+            <div class="inventory-bars" id="inventoryBars"></div>
+          </section>
+          <section class="panel inventory-form-panel" id="inventoryFormPanel">
+            <div class="panel-heading">
+              <h3>后勤出入库登记</h3>
+              <span class="count-pill">后勤部专用</span>
+            </div>
+            <form class="inline-form inventory-form" id="inventoryForm">
+              <label>类型<select name="type" required><option value="in">入库</option><option value="out">出库</option></select></label>
+              <label>物品<select name="itemId" required></select></label>
+              <label>数量<input name="quantity" required min="1" type="number" step="1" placeholder="数量" /></label>
+              <label>来源/去向<input name="target" required maxlength="40" placeholder="例：玩家A / 战斗部" /></label>
+              <label class="wide">备注<input name="note" maxlength="80" placeholder="例：今日材料上交 / 兑换发放" /></label>
+              <button class="primary-action" type="submit">提交库存记录</button>
+            </form>
+          </section>
+          <section class="panel inventory-log-panel" id="inventoryLogPanel">
+            <div class="panel-heading">
+              <h3>库存流水</h3>
+              <div class="panel-actions">
+                <span class="count-pill" id="inventoryLogCount">0 条</span>
+                <button class="secondary-action" id="exportInventoryLogBtn" type="button">导出流水 Excel</button>
+              </div>
+            </div>
+            <div class="activity-list" id="inventoryLogList"></div>
+            <div class="pagination compact-pagination" id="inventoryLogPagination"></div>
+          </section>
+        </section>
+
+        <section class="view" id="rulesView" aria-labelledby="viewTitle">
+          <section class="panel commander-rules-panel" id="rulesEditorPanel">
+            <div class="panel-heading">
+              <h3>规则自定义</h3>
+              <span class="count-pill">仅指挥层</span>
+            </div>
+            <form class="inline-form rules-form" id="ruleForm">
+              <label>规则名称<input name="title" required maxlength="40" placeholder="例：准时集合" /></label>
+              <label>DKP 点数<input name="delta" required type="number" step="1" placeholder="例：5 或 -10" /></label>
+              <label>适用范围<input name="scope" required maxlength="24" placeholder="例：个人 / 部门 / 固定活动" /></label>
+              <label class="wide">说明<input name="note" required maxlength="90" placeholder="填写规则说明" /></label>
+              <button class="primary-action" type="submit">新增规则</button>
+            </form>
+          </section>
+          <div class="rules-grid" id="rulesGrid"></div>
+          <div class="pagination" id="rulesPagination"></div>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="taskModal">
+      <form method="dialog" class="modal-card" id="taskForm">
+        <div class="modal-heading">
+          <h3>发布部门任务</h3>
+          <button class="icon-button" data-close-dialog="taskModal" type="button" title="关闭">×</button>
+        </div>
+        <div class="form-grid">
+          <label>任务标题<input name="title" required maxlength="40" placeholder="例：矿区护航与回收" /></label>
+          <label>发起部门<select name="fromDepartment" required></select></label>
+          <label>接收部门<select name="toDepartment" required></select></label>
+          <label>任务类型<select name="taskType" required></select></label>
+          <label class="custom-field" data-custom-field="taskType"><span>自定义任务类型</span><input name="customTaskType" maxlength="40" placeholder="填写自定义任务类型" /></label>
+          <label>固定活动<select name="fixedActivity"></select></label>
+          <label class="custom-field" data-custom-field="fixedActivity"><span>自定义固定活动</span><input name="customFixedActivity" maxlength="60" placeholder="填写自定义固定活动" /></label>
+          <label>任务 DKP<input name="points" required min="0" type="number" placeholder="手动填写 DKP" /></label>
+          <label>截止时间<input name="deadline" required type="date" /></label>
+          <label class="wide">任务说明<textarea name="description" required maxlength="180" placeholder="目标、集合地点、交付物"></textarea></label>
+        </div>
+        <div class="modal-actions">
+          <button class="secondary-action" value="draft" type="submit">保存草稿</button>
+          <button class="primary-action" value="submitted" type="submit">提交审批</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="memberModal">
+      <form method="dialog" class="modal-card" id="memberForm">
+        <div class="modal-heading">
+          <h3>登记部门人员</h3>
+          <button class="icon-button" data-close-dialog="memberModal" type="button" title="关闭">×</button>
+        </div>
+        <div class="form-grid">
+          <label>游戏 ID<input name="gameId" required maxlength="32" placeholder="例：Player_A" /></label>
+          <label>部门<select name="department" required></select></label>
+          <label>初始 DKP<input name="dkp" required type="number" value="0" /></label>
+          <label class="wide">备注<input name="note" maxlength="60" placeholder="例：主力飞行员 / 物资组 / 新人" /></label>
+        </div>
+        <div class="modal-actions">
+          <button class="primary-action" value="save" type="submit">保存人员</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="exchangeNoticeModal">
+      <form method="dialog" class="modal-card exchange-notice-card">
+        <div class="modal-heading">
+          <div>
+            <p class="eyebrow">Exchange Notice</p>
+            <h3>兑换前提醒</h3>
+          </div>
+        </div>
+        <div class="exchange-notice-scroll" id="exchangeNoticeScroll" tabindex="0">
+          <h4>星际公民华夏舰队 积分管理 &amp; 物品兑换规则</h4>
+          <p><strong>适用范围：</strong>仅舰队内部在册成员，非对外平台</p>
+          <h5>一、积分获取规则</h5>
+          <p>日常出勤：参与舰队组队、任务、团战，单次合规出勤发放对应基础积分</p>
+          <p>贡献奖励：协助新人指导、舰队事务打理、活动组织，按贡献度核发积分</p>
+          <p>赛事活动：队内竞赛、集体活动达标，按名次 / 完成度发放奖励积分</p>
+          <p>合规加分：遵守舰队规章、无违规违纪行为，周期结算固定积分</p>
+          <p>禁止方式：严禁刷分、代领、虚报贡献，一经查实扣除违规所得积分</p>
+          <h5>二、积分扣除规则</h5>
+          <p>无故缺席既定集体活动，按标准扣除对应积分</p>
+          <p>队内争吵、违规闹事、损害舰队氛围，视情节扣减积分</p>
+          <p>恶意毁任务、损害队友权益，依规扣除积分，严重者清零处理</p>
+          <p>兑换申请提交后无故弃兑，扣除本次兑换等额积分</p>
+          <h5>三、积分使用规则</h5>
+          <p>积分仅舰队内部流通，不可售卖、转账、折现、交易变现</p>
+          <p>积分仅限本人账户使用，禁止转借、共用账号套取物资</p>
+          <p>积分设有有效期，当期获取积分有效期一年，逾期自动失效清零</p>
+          <p>账户积分可累计叠加，无单次使用上限限制</p>
+          <h5>四、实物兑换规则</h5>
+          <p>兑换门槛：账户积分满足商品标注分值，即可发起兑换申请</p>
+          <p>兑换流程：选中物品提交申请→管理员审核资质与积分→审核通过安排发放</p>
+          <p>物资说明：兑换实物均为合规正规商品，款式库存以当期公示为准</p>
+          <p>发放方式：统一线下自提 / 约定配送，运费相关事宜队内另行约定</p>
+          <p>退换原则：实物一经兑换发放，非质量问题不予退换、退回积分</p>
+          <p>限量物资按申请先后顺序审核发放，库存耗尽即暂停兑换</p>
+          <h5>五、免责说明</h5>
+          <p>本系统仅为舰队内部管理工具，无商业盈利性质</p>
+          <p>积分数值、物品清单可根据舰队运营情况合理调整，调整后公示生效</p>
+          <p>成员自愿参与积分积攒与兑换，视作认可全部规则条款</p>
+          <p>请继续向下滚动并完整浏览本提醒。滚动到底部后，需要等待 5 秒，才可以点击“我已阅读”。</p>
+          <p class="exchange-notice-end">提醒内容已到底部。</p>
+        </div>
+        <div class="modal-actions exchange-notice-actions">
+          <span class="count-pill" id="exchangeNoticeStatus">请先向下滚动浏览完整内容</span>
+          <button class="primary-action" id="exchangeNoticeAccept" type="button" disabled>我已阅读</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="welcome-overlay" id="welcomeOverlay" aria-live="polite"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
